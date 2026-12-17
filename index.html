@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#24452e">
-<title>ЕМ? — твой помощник по питанию</title>
+<title>ЕМ? — помощник по питанию</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f6ef;color:#263329;font-family:Arial,sans-serif}
@@ -26,21 +26,31 @@ button:active{opacity:.7}
 .tabs button.active{background:#d6e8d2;color:#23442b}
 .item{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:12px 0;border-bottom:1px solid #eee}
 .item:last-child{border:0}
-.item small,.muted{color:#777}
 .item-info{flex:1;min-width:0}
+.item small,.muted{color:#777}
 .price{font-weight:bold;white-space:nowrap}
 .tag{display:inline-block;background:#edf3e9;color:#315b3c;padding:5px 9px;border-radius:20px;font-size:12px;margin:3px 0}
 .total{font-size:25px;font-weight:bold;color:#315b3c}
 .qty{display:flex;align-items:center;gap:7px}
 .qty button{padding:7px 10px}
 .qty span{min-width:22px;text-align:center}
-.product-icon{font-size:27px;width:40px;text-align:center}
-.product{display:flex;align-items:center;gap:9px}
+.product-icon{font-size:34px;width:48px;height:48px;display:grid;place-items:center;background:#f2f5ed;border-radius:13px;flex-shrink:0}
+.product{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .grid button{width:100%}
 .hidden{display:none!important}
 .notice{background:#fff5df;color:#79571c;padding:11px;border-radius:11px;font-size:13px;line-height:1.4}
 footer{text-align:center;color:#888;font-size:12px;padding:25px}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.actions button{padding:8px 10px}
+.product-card{padding:12px 0;border-bottom:1px solid #eee}
+.product-line{display:flex;align-items:center;gap:10px}
+.product-details{flex:1;min-width:0}
+.product-details small{color:#777}
+.product-buttons{display:flex;gap:6px;margin-top:9px}
+.product-buttons button{flex:1}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-grid input,.form-grid select{min-width:0}
 @media(max-width:400px){.grid{grid-template-columns:1fr}.item{gap:6px}}
 </style>
 </head>
@@ -51,7 +61,6 @@ footer{text-align:center;color:#888;font-size:12px;padding:25px}
 <span class="tag">Тамбов · Пятёрочка · Октябрьская, 16А</span>
 </header>
 <main>
-
 <div class="card">
 <h2>💰 Мой бюджет</h2>
 <label>Сколько планируешь потратить?</label>
@@ -70,7 +79,7 @@ footer{text-align:center;color:#888;font-size:12px;padding:25px}
 
 <section id="catalog" class="card">
 <h2>🛒 Каталог продуктов</h2>
-<input id="search" placeholder="Найти продукт..." oninput="renderCatalog()">
+<input id="search" placeholder="🔎 Найти продукт..." oninput="renderCatalog()">
 <select id="category" onchange="renderCatalog()">
 <option value="Все">Все категории</option>
 <option>Мясо и рыба</option>
@@ -78,13 +87,41 @@ footer{text-align:center;color:#888;font-size:12px;padding:25px}
 <option>Овощи и фрукты</option>
 <option>Бакалея</option>
 <option>Напитки</option>
+<option>Хлеб и выпечка</option>
+<option>Замороженные продукты</option>
+<option>Сладости</option>
+<option>Другое</option>
 </select>
 <div id="catalogList"></div>
+<hr>
+<h2>➕ Добавить свой продукт</h2>
+<div class="form-grid">
+<input id="newName" placeholder="Название продукта">
+<input id="newPrice" type="number" min="0" placeholder="Цена, ₽">
+<select id="newCategory">
+<option>Мясо и рыба</option>
+<option>Молочные продукты</option>
+<option>Овощи и фрукты</option>
+<option>Бакалея</option>
+<option>Напитки</option>
+<option>Хлеб и выпечка</option>
+<option>Замороженные продукты</option>
+<option>Сладости</option>
+<option>Другое</option>
+</select>
+<select id="newUnit">
+<option value="шт.">за штуку</option>
+<option value="кг">за кг</option>
+<option value="л">за литр</option>
+<option value="уп.">за упаковку</option>
+</select>
+</div>
+<button onclick="addProduct()">Добавить в каталог</button>
 </section>
 
 <section id="recipes" class="card hidden">
 <h2>🍳 Рецепты</h2>
-<p class="muted">Добавляй ингредиенты рецепта в корзину.</p>
+<p class="muted">Добавляй ингредиенты в корзину. То, что есть дома, повторно не добавится.</p>
 <select id="mealFilter" onchange="renderRecipes()">
 <option value="Все">Все приёмы пищи</option>
 <option>Завтрак</option>
@@ -106,7 +143,7 @@ footer{text-align:center;color:#888;font-size:12px;padding:25px}
 
 <section id="pantry" class="card hidden">
 <h2>🥕 Мои продукты дома</h2>
-<p class="muted">Добавь то, что уже есть. Эти продукты не будут повторно добавляться в корзину из рецептов.</p>
+<p class="muted">Добавь то, что уже есть. Эти продукты не будут повторно добавляться из рецептов.</p>
 <input id="pantryInput" placeholder="Например, картофель">
 <button onclick="addPantry()">Добавить продукт</button>
 <div id="pantryList"></div>
@@ -119,69 +156,99 @@ footer{text-align:center;color:#888;font-size:12px;padding:25px}
 </section>
 
 <div class="notice">
-Важно: каталог и цены пока демонстрационные. Это не актуальные предложения Пятёрочки. Подключение реального ассортимента и цен — следующий технический этап.
+Цены в каталоге ориентировочные и демонстрационные. Это не официальный каталог и не актуальные цены Пятёрочки. Свои цены можно менять в каталоге.
 </div>
 <footer>ЕМ? · Сделано с ❤️ для удобного планирования питания</footer>
 </main>
 
 <script>
-const products=[
-{id:1,n:"Куриное филе",c:"Мясо и рыба",p:320,u:"кг",e:"🍗"},
-{id:2,n:"Фарш",c:"Мясо и рыба",p:280,u:"кг",e:"🥩"},
-{id:3,n:"Рыба",c:"Мясо и рыба",p:390,u:"кг",e:"🐟"},
-{id:4,n:"Молоко",c:"Молочные продукты",p:95,u:"л",e:"🥛"},
-{id:5,n:"Яйца",c:"Молочные продукты",p:110,u:"уп.",e:"🥚"},
-{id:6,n:"Сыр",c:"Молочные продукты",p:180,u:"шт.",e:"🧀"},
-{id:7,n:"Творог",c:"Молочные продукты",p:100,u:"шт.",e:"🥣"},
-{id:8,n:"Сметана",c:"Молочные продукты",p:90,u:"шт.",e:"🥛"},
-{id:9,n:"Картофель",c:"Овощи и фрукты",p:55,u:"кг",e:"🥔"},
-{id:10,n:"Морковь",c:"Овощи и фрукты",p:45,u:"кг",e:"🥕"},
-{id:11,n:"Лук",c:"Овощи и фрукты",p:40,u:"кг",e:"🧅"},
-{id:12,n:"Помидоры",c:"Овощи и фрукты",p:150,u:"кг",e:"🍅"},
-{id:13,n:"Яблоки",c:"Овощи и фрукты",p:110,u:"кг",e:"🍎"},
-{id:14,n:"Бананы",c:"Овощи и фрукты",p:100,u:"кг",e:"🍌"},
-{id:15,n:"Рис",c:"Бакалея",p:90,u:"уп.",e:"🍚"},
-{id:16,n:"Макароны",c:"Бакалея",p:75,u:"уп.",e:"🍝"},
-{id:17,n:"Овсянка",c:"Бакалея",p:65,u:"уп.",e:"🥣"},
-{id:18,n:"Гречка",c:"Бакалея",p:85,u:"уп.",e:"🌾"},
-{id:19,n:"Хлеб",c:"Бакалея",p:50,u:"шт.",e:"🍞"},
-{id:20,n:"Масло",c:"Бакалея",p:130,u:"шт.",e:"🧈"},
-{id:21,n:"Сок",c:"Напитки",p:100,u:"л",e:"🧃"},
-{id:22,n:"Чай",c:"Напитки",p:120,u:"уп.",e:"🍵"}
+const defaultProducts=[
+[1,"Куриное филе","Мясо и рыба",320,"кг","🍗"],
+[2,"Фарш","Мясо и рыба",280,"кг","🥩"],
+[3,"Рыба","Мясо и рыба",390,"кг","🐟"],
+[4,"Сосиски","Мясо и рыба",180,"уп.","🌭"],
+[5,"Колбаса","Мясо и рыба",220,"шт.","🥓"],
+[6,"Молоко","Молочные продукты",95,"л","🥛"],
+[7,"Яйца","Молочные продукты",110,"уп.","🥚"],
+[8,"Сыр","Молочные продукты",180,"шт.","🧀"],
+[9,"Творог","Молочные продукты",100,"шт.","🥣"],
+[10,"Сметана","Молочные продукты",90,"шт.","🥛"],
+[11,"Йогурт","Молочные продукты",45,"шт.","🍶"],
+[12,"Кефир","Молочные продукты",85,"л","🥛"],
+[13,"Сливочное масло","Молочные продукты",130,"шт.","🧈"],
+[14,"Картофель","Овощи и фрукты",55,"кг","🥔"],
+[15,"Морковь","Овощи и фрукты",45,"кг","🥕"],
+[16,"Лук","Овощи и фрукты",40,"кг","🧅"],
+[17,"Помидоры","Овощи и фрукты",150,"кг","🍅"],
+[18,"Огурцы","Овощи и фрукты",130,"кг","🥒"],
+[19,"Капуста","Овощи и фрукты",55,"кг","🥬"],
+[20,"Яблоки","Овощи и фрукты",110,"кг","🍎"],
+[21,"Бананы","Овощи и фрукты",100,"кг","🍌"],
+[22,"Апельсины","Овощи и фрукты",140,"кг","🍊"],
+[23,"Лимон","Овощи и фрукты",180,"кг","🍋"],
+[24,"Чеснок","Овощи и фрукты",250,"кг","🧄"],
+[25,"Рис","Бакалея",90,"уп.","🍚"],
+[26,"Макароны","Бакалея",75,"уп.","🍝"],
+[27,"Овсянка","Бакалея",65,"уп.","🥣"],
+[28,"Гречка","Бакалея",85,"уп.","🌾"],
+[29,"Мука","Бакалея",60,"уп.","🌾"],
+[30,"Сахар","Бакалея",75,"кг","🍚"],
+[31,"Соль","Бакалея",25,"уп.","🧂"],
+[32,"Подсолнечное масло","Бакалея",130,"шт.","🫗"],
+[33,"Хлеб","Хлеб и выпечка",50,"шт.","🍞"],
+[34,"Батон","Хлеб и выпечка",45,"шт.","🥖"],
+[35,"Печенье","Сладости",90,"уп.","🍪"],
+[36,"Шоколад","Сладости",100,"шт.","🍫"],
+[37,"Мороженое","Замороженные продукты",90,"шт.","🍦"],
+[38,"Пельмени","Замороженные продукты",220,"уп.","🥟"],
+[39,"Сок","Напитки",100,"л","🧃"],
+[40,"Чай","Напитки",120,"уп.","🍵"],
+[41,"Кофе","Напитки",250,"уп.","☕"],
+[42,"Вода","Напитки",40,"л","💧"],
+[43,"Зелёный горошек","Бакалея",85,"шт.","🟢"],
+[44,"Фасоль","Бакалея",95,"шт.","🫘"],
+[45,"Грибы","Овощи и фрукты",180,"кг","🍄"]
 ];
 
-const recipes=[
-{id:1,n:"Омлет с помидорами",meal:"Завтрак",time:15,ingredients:[["Яйца",2,"шт."],["Молоко",0.1,"л"],["Помидоры",0.15,"кг"]]},
-{id:2,n:"Овсяная каша",meal:"Завтрак",time:10,ingredients:[["Овсянка",0.1,"уп."],["Молоко",0.2,"л"],["Бананы",0.1,"кг"]]},
-{id:3,n:"Сырники",meal:"Завтрак",time:25,ingredients:[["Творог",1,"шт."],["Яйца",1,"шт."],["Молоко",0.05,"л"]]},
-{id:4,n:"Курица с рисом",meal:"Обед",time:35,ingredients:[["Куриное филе",0.25,"кг"],["Рис",0.2,"уп."],["Морковь",0.1,"кг"],["Лук",0.1,"кг"]]},
-{id:5,n:"Макароны с фаршем",meal:"Обед",time:30,ingredients:[["Макароны",0.3,"уп."],["Фарш",0.25,"кг"],["Лук",0.1,"кг"]]},
-{id:6,n:"Рыба с картофелем",meal:"Обед",time:40,ingredients:[["Рыба",0.25,"кг"],["Картофель",0.3,"кг"]]},
-{id:7,n:"Овощное рагу",meal:"Ужин",time:30,ingredients:[["Картофель",0.25,"кг"],["Морковь",0.1,"кг"],["Лук",0.1,"кг"],["Помидоры",0.15,"кг"]]},
-{id:8,n:"Курица с овощами",meal:"Ужин",time:35,ingredients:[["Куриное филе",0.2,"кг"],["Морковь",0.1,"кг"],["Помидоры",0.15,"кг"]]},
-{id:9,n:"Гречка с фаршем",meal:"Ужин",time:25,ingredients:[["Гречка",0.2,"уп."],["Фарш",0.2,"кг"],["Лук",0.1,"кг"]]}
-];
-
-const days=["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
 function load(key,fallback){
-try{return JSON.parse(localStorage.getItem("em_"+key))??fallback}catch(e){return fallback}
+try{return JSON.parse(localStorage.getItem("em_"+key))??fallback}
+catch(e){return fallback}
 }
+
+let products=load("products",null);
+if(!products)products=defaultProducts.map(x=>({id:x[0],n:x[1],c:x[2],p:x[3],u:x[4],e:x[5],custom:false}));
+
 let cart=load("cart",{});
 let pantry=load("pantry",[]);
 let week=load("week",{});
 let budget=load("budget",1500);
 
+const recipes=[
+{id:1,n:"Омлет с помидорами",meal:"Завтрак",time:15,ingredients:[["Яйца",0.5],["Молоко",0.1],["Помидоры",0.15]]},
+{id:2,n:"Овсяная каша",meal:"Завтрак",time:10,ingredients:[["Овсянка",0.1],["Молоко",0.2],["Бананы",0.1]]},
+{id:3,n:"Сырники",meal:"Завтрак",time:25,ingredients:[["Творог",1],["Яйца",0.5],["Мука",0.05]]},
+{id:4,n:"Курица с рисом",meal:"Обед",time:35,ingredients:[["Куриное филе",0.25],["Рис",0.2],["Морковь",0.1],["Лук",0.1]]},
+{id:5,n:"Макароны с фаршем",meal:"Обед",time:30,ingredients:[["Макароны",0.3],["Фарш",0.25],["Лук",0.1]]},
+{id:6,n:"Рыба с картофелем",meal:"Обед",time:40,ingredients:[["Рыба",0.25],["Картофель",0.3]]},
+{id:7,n:"Овощное рагу",meal:"Ужин",time:30,ingredients:[["Картофель",0.25],["Морковь",0.1],["Лук",0.1],["Помидоры",0.15]]},
+{id:8,n:"Курица с овощами",meal:"Ужин",time:35,ingredients:[["Куриное филе",0.2],["Морковь",0.1],["Помидоры",0.15]]},
+{id:9,n:"Гречка с фаршем",meal:"Ужин",time:25,ingredients:[["Гречка",0.2],["Фарш",0.2],["Лук",0.1]]}
+];
+
+const days=["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
+
 function save(){
+localStorage.setItem("em_products",JSON.stringify(products));
 localStorage.setItem("em_cart",JSON.stringify(cart));
 localStorage.setItem("em_pantry",JSON.stringify(pantry));
 localStorage.setItem("em_week",JSON.stringify(week));
 localStorage.setItem("em_budget",JSON.stringify(budget));
 }
+
 function money(n){return Math.round(n*100)/100}
-function total(){
-return Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0);
-}
+function total(){return Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0)}
 function getProduct(name){return products.find(p=>p.n===name)}
+
 function showTab(id,btn){
 document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
 document.getElementById(id).classList.remove("hidden");
@@ -191,16 +258,61 @@ if(id==="cart")renderCart();
 if(id==="pantry")renderPantry();
 if(id==="week")renderWeek();
 }
+
 function renderCatalog(){
 let q=document.getElementById("search").value.toLowerCase();
 let c=document.getElementById("category").value;
 let list=products.filter(p=>p.n.toLowerCase().includes(q)&&(c==="Все"||p.c===c));
 document.getElementById("catalogList").innerHTML=list.length?list.map(p=>`
-<div class="item">
-<div class="product"><span class="product-icon">${p.e}</span><div class="item-info"><b>${p.n}</b><br><small>${p.c} · за ${p.u}</small><br><b>${p.p} ₽</b></div></div>
+<div class="product-card">
+<div class="product-line">
+<div class="product-icon">${p.e||"🛍️"}</div>
+<div class="product-details">
+<b>${p.n}</b><br>
+<small>${p.c} · за ${p.u}</small><br>
+<b>${p.p} ₽</b>
+</div>
+</div>
+<div class="product-buttons">
 <button onclick="addToCart(${p.id})">＋ В корзину</button>
+<button class="secondary" onclick="editPrice(${p.id})">Изменить цену</button>
+${p.custom?`<button class="danger" onclick="deleteProduct(${p.id})">Удалить</button>`:""}
+</div>
 </div>`).join(""):"Ничего не найдено.";
 }
+
+function addProduct(){
+let n=document.getElementById("newName").value.trim();
+let p=Number(document.getElementById("newPrice").value);
+let c=document.getElementById("newCategory").value;
+let u=document.getElementById("newUnit").value;
+if(!n||!Number.isFinite(p)||p<=0){alert("Введи название и цену больше нуля.");return}
+if(getProduct(n)){alert("Такой продукт уже есть в каталоге.");return}
+products.push({id:Date.now(),n,c,p,u,e:"🛍️",custom:true});
+document.getElementById("newName").value="";
+document.getElementById("newPrice").value="";
+save();renderCatalog();
+alert("Продукт добавлен!");
+}
+
+function editPrice(id){
+let p=products.find(x=>x.id===id);
+if(!p)return;
+let value=prompt("Новая цена за "+p.u+":",p.p);
+if(value===null)return;
+let price=Number(value);
+if(!Number.isFinite(price)||price<0){alert("Введи корректную цену.");return}
+p.p=price;
+save();renderCatalog();
+}
+
+function deleteProduct(id){
+let p=products.find(x=>x.id===id);
+if(!p||!confirm("Удалить "+p.n+" из каталога?"))return;
+products=products.filter(x=>x.id!==id);
+save();renderCatalog();
+}
+
 function addToCart(id){
 let p=products.find(x=>x.id===id);
 if(!p)return;
@@ -208,14 +320,17 @@ if(!cart[p.n])cart[p.n]={price:p.p,qty:1,unit:p.u};
 else cart[p.n].qty++;
 save();renderCart();renderHeader();
 }
+
 function changeQty(name,delta){
 if(!cart[name])return;
 cart[name].qty=Math.max(0,cart[name].qty+delta);
 if(cart[name].qty===0)delete cart[name];
 save();renderCart();renderHeader();
 }
+
 function removeCart(name){delete cart[name];save();renderCart();renderHeader()}
 function clearCart(){if(confirm("Очистить всю корзину?")){cart={};save();renderCart();renderHeader()}}
+
 function renderCart(){
 let names=Object.keys(cart);
 document.getElementById("cartList").innerHTML=names.length?names.map(n=>`
@@ -229,11 +344,13 @@ document.getElementById("cartTotal").textContent=money(t)+" ₽";
 document.getElementById("cartBudget").textContent=t>budget?"Бюджет превышен на "+money(t-budget)+" ₽":"Остаток бюджета: "+money(budget-t)+" ₽";
 renderHeader();
 }
+
 function renderHeader(){
 let t=money(total());
 document.getElementById("topTotal").textContent=t+" ₽";
 document.getElementById("remaining").textContent=t>budget?"Бюджет превышен на "+money(t-budget)+" ₽":"Осталось: "+money(budget-t)+" ₽";
 }
+
 function renderRecipes(){
 let meal=document.getElementById("mealFilter").value;
 let list=recipes.filter(r=>meal==="Все"||r.meal===meal);
@@ -244,8 +361,10 @@ let p=getProduct(x[0]);return s+(p?p.p*x[1]:0);
 return `<div class="item"><div class="item-info"><h3>${r.n}</h3><span class="tag">${r.meal}</span> <small>${r.time} мин.</small><br><small>Ориентировочная стоимость ингредиентов: ${money(cost)} ₽</small></div><button onclick="addRecipe(${r.id})">Добавить</button></div>`;
 }).join("");
 }
+
 function addRecipe(id){
 let r=recipes.find(x=>x.id===id);
+if(!r)return;
 r.ingredients.forEach(x=>{
 let name=x[0],qty=x[1],p=getProduct(name);
 if(p&&!pantry.includes(name)){
@@ -256,6 +375,7 @@ cart[name].qty+=qty;
 save();renderCart();renderHeader();
 alert("Ингредиенты добавлены в корзину!");
 }
+
 function addPantry(){
 let input=document.getElementById("pantryInput");
 let name=input.value.trim();
@@ -263,23 +383,33 @@ if(!name)return;
 if(!pantry.includes(name))pantry.push(name);
 input.value="";save();renderPantry();
 }
+
 function deletePantry(name){
 pantry=pantry.filter(x=>x!==name);save();renderPantry();
 }
+
 function renderPantry(){
 document.getElementById("pantryList").innerHTML=pantry.length?pantry.map(n=>`
 <div class="item"><b>🥕 ${n}</b><button class="danger" onclick="deletePantry('${n}')">Убрать</button></div>`).join(""):"Пока список пуст.";
 }
+
 function renderWeek(){
 document.getElementById("weekList").innerHTML=days.map((d,i)=>`
 <div class="item"><div class="item-info"><b>${d}</b><select onchange="setWeek(${i},this.value)"><option value="">Выбрать блюдо</option>${recipes.map(r=>`<option value="${r.id}" ${Number(week[i])===r.id?"selected":""}>${r.n} (${r.meal.toLowerCase()})</option>`).join("")}</select></div></div>`).join("");
 }
+
 function setWeek(i,value){week[i]=value;save()}
+
 document.getElementById("budget").value=budget;
 document.getElementById("budget").addEventListener("input",e=>{
 budget=Math.max(0,Number(e.target.value)||0);save();renderCart();
 });
-renderCatalog();renderRecipes();renderCart();renderPantry();renderWeek();
+
+renderCatalog();
+renderRecipes();
+renderCart();
+renderPantry();
+renderWeek();
 </script>
 </body>
 </html>
