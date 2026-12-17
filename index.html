@@ -4,167 +4,106 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f7ef">
-<title>ЕМ? — планируй вкусно</title>
+<title>ЕМ? — продукты и меню</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f6f7ef;color:#25291f;font-family:Arial,sans-serif}
-header{background:#263c2d;color:white;padding:22px 18px;border-radius:0 0 25px 25px}
-header h1{margin:0;font-size:32px}
-header p{margin:7px 0 0;color:#dce8d9}
-main{max-width:760px;margin:auto;padding:16px}
+body{margin:0;background:#f5f7ef;color:#263329;font-family:Arial,sans-serif}
+header{background:#294b32;color:white;padding:23px 18px;border-radius:0 0 24px 24px}
+header h1{font-size:34px;margin:0}
+header p{margin:7px 0 0;color:#e0ebdf}
+main{max-width:760px;margin:auto;padding:15px}
 .card{background:white;border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 3px 14px #253c2d0d}
 h2{font-size:20px;margin:0 0 13px}
-h3{margin:0 0 7px;font-size:17px}
-small,.muted{color:#777}
-input,select{width:100%;padding:13px;border:1px solid #dce1d7;border-radius:11px;font-size:16px;background:white;margin:6px 0 12px}
-button{border:0;border-radius:12px;padding:12px 15px;background:#315b3c;color:white;font-size:15px;font-weight:bold;cursor:pointer}
-button.secondary{background:#eaf0e7;color:#29452e}
-button:active{opacity:.8}
+input,select{width:100%;padding:13px;border:1px solid #dce1d7;border-radius:11px;font-size:16px;margin:7px 0 12px}
+button{border:0;border-radius:12px;padding:12px 14px;background:#315b3c;color:white;font-size:14px;font-weight:bold}
+.secondary{background:#eaf0e7;color:#29452e}
 .tabs{display:flex;gap:7px;overflow:auto;padding:12px 0}
 .tabs button{white-space:nowrap;flex-shrink:0}
 .tabs button.active{background:#d6e8d2;color:#23442b}
-.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eee}
 .item:last-child{border:0}
+.item small{color:#777}
 .price{font-weight:bold;white-space:nowrap}
-.tag{display:inline-block;background:#edf3e9;color:#315b3c;padding:5px 9px;border-radius:20px;font-size:12px;margin:3px 0}
+.tag{display:inline-block;background:#edf3e9;color:#315b3c;padding:5px 9px;border-radius:20px;font-size:12px}
 .total{font-size:23px;font-weight:bold;color:#315b3c}
 footer{text-align:center;color:#888;font-size:12px;padding:25px}
 </style>
 </head>
 <body>
-<header>
-<h1>ЕМ?</h1>
-<p>Планируй меню. Покупай разумно. Ешь вкусно.</p>
-</header>
+<header><h1>ЕМ?</h1><p>Планируй меню. Покупай разумно. Ешь вкусно.</p></header>
 <main>
 <div class="card">
-<h2>Привет! Что будем готовить?</h2>
-<label>Магазин</label>
-<select id="store">
-<option>Пятёрочка — Тамбов, Октябрьская, 16А</option>
+<h2>🛒 Найди продукты</h2>
+<p class="tag">Пятёрочка · Тамбов · Октябрьская, 16А</p>
+<input id="search" placeholder="Например, молоко, курица, яйца..." oninput="renderProducts()">
+<select id="category" onchange="renderProducts()">
+<option value="Все">Все категории</option>
+<option>Мясо</option><option>Молочные продукты</option><option>Овощи и фрукты</option><option>Бакалея</option>
 </select>
-<label>Бюджет на покупки, ₽</label>
-<input id="budget" type="number" value="1500" min="0">
-<div class="tag">Цены пока демонстрационные</div>
+<div id="products"></div>
+<p class="muted">Цены примерные, не являются актуальными ценами магазина.</p>
 </div>
-
+<div class="card">
+<h2>💰 Мой бюджет</h2>
+<input id="budget" type="number" value="1500" min="0" oninput="renderCart()">
+</div>
 <nav class="tabs">
 <button class="active" onclick="show('recipes',this)">🍳 Рецепты</button>
 <button onclick="show('cart',this)">🛒 Корзина</button>
 <button onclick="show('pantry',this)">🥕 Дома есть</button>
 <button onclick="show('week',this)">📅 Неделя</button>
 </nav>
-
-<section id="recipes" class="card">
-<h2>Что приготовить?</h2>
-<div id="recipeList"></div>
-</section>
-
-<section id="cart" class="card" hidden>
-<h2>Корзина покупок</h2>
-<div id="cartList"></div>
-<p>Итого: <span class="total" id="total">0 ₽</span></p>
-<p id="budgetInfo" class="muted"></p>
-<button class="secondary" onclick="clearCart()">Очистить корзину</button>
-</section>
-
-<section id="pantry" class="card" hidden>
-<h2>Что уже есть дома?</h2>
-<p class="muted">Добавь продукты, которые не нужно покупать.</p>
-<input id="pantryInput" placeholder="Например, картофель">
-<button onclick="addPantry()">Добавить продукт</button>
-<div id="pantryList"></div>
-</section>
-
-<section id="week" class="card" hidden>
-<h2>Меню на неделю</h2>
-<p class="muted">Добавляй понравившиеся рецепты в план.</p>
-<div id="weekList"></div>
-</section>
-
-<footer>ЕМ? — твой помощник по питанию ❤️<br>Демо-версия. Каталог и цены пока не подключены к магазину.</footer>
+<section id="recipes" class="card"><h2>🍳 Рецепты</h2><div id="recipeList"></div></section>
+<section id="cart" class="card" hidden><h2>🛒 Корзина</h2><div id="cartList"></div><p>Итого: <span class="total" id="total">0 ₽</span></p><p id="budgetInfo"></p><button class="secondary" onclick="clearCart()">Очистить корзину</button></section>
+<section id="pantry" class="card" hidden><h2>🥕 Продукты дома</h2><input id="pantryInput" placeholder="Например, картофель"><button onclick="addPantry()">Добавить</button><div id="pantryList"></div></section>
+<section id="week" class="card" hidden><h2>📅 Меню на неделю</h2><div id="weekList"></div></section>
+<footer>ЕМ? ❤️<br>Первая версия веб-приложения. Каталог демонстрационный.</footer>
 </main>
-
 <script>
+const products=[
+["Куриное филе","Мясо",320],["Фарш","Мясо",280],
+["Молоко","Молочные продукты",95],["Яйца","Молочные продукты",110],
+["Сыр","Молочные продукты",180],["Картофель","Овощи и фрукты",55],
+["Морковь","Овощи и фрукты",45],["Яблоки","Овощи и фрукты",110],
+["Бананы","Овощи и фрукты",100],["Рис","Бакалея",90],
+["Макароны","Бакалея",75],["Овсянка","Бакалея",65]];
 const recipes=[
-{name:"Омлет с овощами",type:"Завтрак",time:"15 минут",cost:120,ingredients:[["Яйца",60],["Молоко",35],["Помидоры",25]]},
-{name:"Овсяная каша",type:"Завтрак",time:"10 минут",cost:55,ingredients:[["Овсянка",35],["Молоко",20]]},
-{name:"Курица с рисом",type:"Обед",time:"35 минут",cost:230,ingredients:[["Куриное филе",140],["Рис",45],["Морковь",20],["Лук",25]]},
-{name:"Макароны с фаршем",type:"Обед",time:"30 минут",cost:260,ingredients:[["Макароны",55],["Фарш",160],["Лук",20],["Морковь",25]]},
-{name:"Картошка с курицей",type:"Ужин",time:"40 минут",cost:210,ingredients:[["Картофель",55],["Куриное филе",130],["Лук",25]]},
-{name:"Рис с овощами",type:"Ужин",time:"25 минут",cost:115,ingredients:[["Рис",55],["Морковь",25],["Лук",20],["Масло",15]]}
-];
-let cart={};
-let pantry=[];
-let week=[];
-
+{name:"Омлет с овощами",type:"Завтрак",cost:120,ingredients:[["Яйца",110],["Молоко",95]]},
+{name:"Овсяная каша",type:"Завтрак",cost:65,ingredients:[["Овсянка",65],["Молоко",95]]},
+{name:"Курица с рисом",type:"Обед",cost:410,ingredients:[["Куриное филе",320],["Рис",90]]},
+{name:"Макароны с фаршем",type:"Обед",cost:355,ingredients:[["Макароны",75],["Фарш",280]]},
+{name:"Картошка с курицей",type:"Ужин",cost:375,ingredients:[["Картофель",55],["Куриное филе",320]]}];
+let cart={},pantry=[],week=[];
 function show(id,btn){
 document.querySelectorAll("main section").forEach(s=>s.hidden=true);
 document.getElementById(id).hidden=false;
 document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
 btn.classList.add("active");
-if(id==="cart")renderCart();
-if(id==="pantry")renderPantry();
-if(id==="week")renderWeek();
+if(id==="cart")renderCart();if(id==="pantry")renderPantry();if(id==="week")renderWeek();
 }
-function renderRecipes(){
-document.getElementById("recipeList").innerHTML=recipes.map((r,i)=>`
-<div class="item"><div><h3>${r.name}</h3>
-<span class="tag">${r.type}</span> <small>${r.time}</small><br>
-<small>Примерная стоимость: ${r.cost} ₽</small></div>
-<button onclick="addRecipe(${i})">＋ Добавить</button></div>`).join("");
+function renderProducts(){
+let q=document.getElementById("search").value.toLowerCase(),cat=document.getElementById("category").value;
+let found=products.filter(p=>p[0].toLowerCase().includes(q)&&(cat==="Все"||p[1]===cat));
+document.getElementById("products").innerHTML=found.length?found.map(p=>`<div class="item"><div><b>${p[0]}</b><br><small>${p[1]}</small></div><div><b>${p[2]} ₽</b><br><button onclick="addProduct('${p[0]}',${p[2]})">＋ В корзину</button></div></div>`).join(""):"Ничего не найдено.";
 }
-function addRecipe(i){
-recipes[i].ingredients.forEach(([name,price])=>{
-if(!pantry.includes(name))cart[name]=(cart[name]||0)+price;
-});
-renderCart();
-alert("Ингредиенты добавлены в корзину!");
-}
+function addProduct(n,p){if(!pantry.includes(n))cart[n]=(cart[n]||0)+p;renderCart();alert(n+" добавлен в корзину");}
+function renderRecipes(){document.getElementById("recipeList").innerHTML=recipes.map((r,i)=>`<div class="item"><div><b>${r.name}</b><br><small>${r.type} · примерно ${r.cost} ₽</small></div><button onclick="addRecipe(${i})">Добавить</button></div>`).join("");}
+function addRecipe(i){recipes[i].ingredients.forEach(([n,p])=>{if(!pantry.includes(n))cart[n]=(cart[n]||0)+p;});renderCart();alert("Ингредиенты добавлены");}
 function renderCart(){
 let names=Object.keys(cart);
-document.getElementById("cartList").innerHTML=names.length?names.map(n=>`
-<div class="item"><span>${n}</span><span class="price">${cart[n]} ₽</span>
-<button class="secondary" onclick="removeItem('${n}')">×</button></div>`).join(""):"Корзина пока пустая.";
+document.getElementById("cartList").innerHTML=names.length?names.map(n=>`<div class="item"><b>${n}</b><span>${cart[n]} ₽</span><button class="secondary" onclick="removeItem('${n}')">×</button></div>`).join(""):"Корзина пока пустая.";
 let total=Object.values(cart).reduce((a,b)=>a+b,0);
 document.getElementById("total").textContent=total+" ₽";
 let budget=Number(document.getElementById("budget").value)||0;
-document.getElementById("budgetInfo").textContent=total>budget?"Внимание: превышен заданный бюджет.":"Остаток бюджета: "+(budget-total)+" ₽";
+document.getElementById("budgetInfo").textContent=total>budget?"Бюджет превышен!":"Остаток бюджета: "+(budget-total)+" ₽";
 }
 function removeItem(n){delete cart[n];renderCart()}
 function clearCart(){cart={};renderCart()}
-function addPantry(){
-let input=document.getElementById("pantryInput");
-let name=input.value.trim();
-if(!name)return;
-pantry.push(name);
-input.value="";
-renderPantry();
-}
-function renderPantry(){
-document.getElementById("pantryList").innerHTML=pantry.length?pantry.map((n,i)=>`
-<div class="item">${n}<button class="secondary" onclick="deletePantry(${i})">Убрать</button></div>`).join(""):"Пока ничего не добавлено.";
-}
+function addPantry(){let x=document.getElementById("pantryInput"),n=x.value.trim();if(!n)return;pantry.push(n);x.value="";renderPantry();}
+function renderPantry(){document.getElementById("pantryList").innerHTML=pantry.length?pantry.map((n,i)=>`<div class="item">${n}<button class="secondary" onclick="deletePantry(${i})">Убрать</button></div>`).join(""):"Пока ничего нет.";}
 function deletePantry(i){pantry.splice(i,1);renderPantry()}
-function addWeek(i){
-if(!week.includes(i))week.push(i);
-renderWeek();
-}
-function renderWeek(){
-document.getElementById("weekList").innerHTML=
-["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"].map((day,i)=>`
-<div class="item"><div><b>${day}</b><br><small>${week[i]!==undefined?recipes[week[i]].name:"Пока не выбрано"}</small></div>
-<select onchange="week[${i}]=this.value===''?undefined:Number(this.value);renderWeek()">
-<option value="">Выбрать блюдо</option>
-${recipes.map((r,j)=>`<option value="${j}" ${week[i]===j?"selected":""}>${r.name}</option>`).join("")}
-</select></div>`).join("");
-}
-document.getElementById("budget").addEventListener("input",renderCart);
-renderRecipes();
-renderCart();
-renderPantry();
-renderWeek();
+function renderWeek(){document.getElementById("weekList").innerHTML=["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"].map((d,i)=>`<div class="item"><b>${d}</b><select onchange="week[${i}]=this.value"><option value="">Выбрать блюдо</option>${recipes.map(r=>`<option ${week[i]===r.name?"selected":""}>${r.name}</option>`).join("")}</select></div>`).join("");}
+renderProducts();renderRecipes();renderCart();renderPantry();renderWeek();
 </script>
 </body>
 </html>
